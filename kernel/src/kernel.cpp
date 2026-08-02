@@ -1,9 +1,7 @@
 #include "Console.h"
 #include "io.h"
-#include "floppy.h"
-#include "fatnenuphar.h"
+
 #include <stdint.h>
-#include "parrot.cpp"
 
 #define DISK_SIZE_BYTES (128 * 1024)
 #define MAX_FILE_SIZE   2048
@@ -110,59 +108,6 @@ uint8_t keyboard_read_scancode() {
     return inb(0x60);
 }
 
-bool was_c_pressed() {
-    if (!keyboard_key_available())
-        return false;
-
-    uint8_t sc = keyboard_read_scancode();
-
-    // Ignora tecla liberada (bit 7 = 1)
-    if (sc & 0x80) return false;
-
-    // Código 0x2E = tecla 'C' (scancode set 1)
-    return sc == 0x2E;
-}
-
-static constexpr int MAX_FILE_ENTRIES = FN_DIR_ENTRIES;
-
-// ———————— buffers únicos ————————
-static uint8_t diskImageBuffer[DISK_SIZE_BYTES];
-static char    fileReadBuffer[MAX_FILE_SIZE];
-
-// ———————— Función de lectura genérica ————————
-char* readFile(const char* filename) {
-    int bytesRead = fn_read_file(filename, fileReadBuffer, MAX_FILE_SIZE);
-    return (bytesRead > 0) ? fileReadBuffer : nullptr;
-}
-
-void listFilesOnFloppy() {
-    // 1) Leer todo el floppy al buffer
-    if (!floppy_read_image(DISK_SIZE_BYTES / FLOPPY_SECTOR_SIZE,
-                           diskImageBuffer))
-    {
-        Console::write("Error leyendo floppy\n");
-        return;
-    }
-
-    // 2) Inicializar Fatnenuphar
-    fn_init(diskImageBuffer, DISK_SIZE_BYTES);
-
-    // 3) Obtener la lista de entradas
-    FN_FileEntry entries[MAX_FILE_ENTRIES];
-    int count = fn_list_files(entries, MAX_FILE_ENTRIES);
-
-    // 4) Imprimir
-    Console::write("Archivos en Fatnenuphar:\n");
-    for (int i = 0; i < count; ++i) {
-        Console::write("  - ");
-        Console::write(entries[i].filename);
-        Console::write("\n");
-    }
-    if (count == 0) {
-        Console::write("  (ninguno)\n");
-    }
-}
-
 
 #define CMOS_ADDRESS 0x70
 #define CMOS_DATA    0x71
@@ -255,79 +200,6 @@ char* substr(const char* str, int start, int length = -1) {
     return buffer;
 }
 
-void runcommand(char* s) {	
-	if(!strcmp(s, "help")) {
-		Console::write("RanaOS - Help\n");
-		Console::write("  help >> Show this list.\n");
-		Console::write("  version >> Show the version of the current release of RanaOS.\n");
-		Console::write("  echo [text] >> Print text to the screen.\n");
-		Console::write("  clear || cls >> Clear the screen.\n");
-		Console::write("  time >> Show current time.\n");
-		Console::write("  date >> Show current date.\n");
-		Console::write("  parrot >> Dancing parrot animation from ascii.live.\n");
-
-		Console::putChar('\n');
-	} else if(!strcmp(s, "version")) {
-		Console::write("RanaOS beta 2\nLicensed with GNU GPL v3.\n");
-	} else if(!strcmp(substr(s, 0, 5), "echo ")) {
-		Console::write(substr(s, 5));
-		Console::putChar('\n');
-	} else if(!strcmp(s, "clear") || !strcmp(s, "cls")) {
-		Console::clearScreen();
-	} else if(!strcmp(s, "time")) {
-		Console::println(getHour(), ":", getMinute(), "\n");
-	} else if(!strcmp(s, "date")) {
-		Console::println(getDay(), "/", getMonth(), "/", getYear(), "\n");
-	} else if(!strcmp(substr(s, 0, 5), "read ")) {	
-		fn_init(diskImageBuffer, DISK_SIZE_BYTES);	
-	
-    		char* content = readFile(substr(s, 5));
-    		if (!content) {
-        		Console::write("Archivo no encontrado o error leyendo.\n");
-    		} else {
-        		Console::write("Contenido:\n");
-        		Console::write(content);
-		}
-	} else if(!strcmp(s, "ls") || !strcmp(s, "dir")) {
-		// 1) Leer todos los sectores del floppy
-    		if (!floppy_read_image(DISK_SIZE_BYTES / FLOPPY_SECTOR_SIZE,
-                           diskImageBuffer))
-    		{
-        		Console::write("Error leyendo floppy\n");
-        		return;
-    		}
-
-    		// 2) Inicializar Fatnenuphar usando el buffer y su tamaño
-    		fn_init(diskImageBuffer, DISK_SIZE_BYTES);
-
-
-		listFilesOnFloppy();
-	} else if(!strcmp(s, "parrot")) {
-    		int i = 0;
-
-		while(true) {
-        		Console::clearScreen();
-        		Console::println(parrot[i]);
-        		pit_wait_ticks(1000);
-
-        		if (was_c_pressed()) {
-        	    		break;
-        		}
-
-        		i++;
-        		if (parrot[i] == NULL)
-            			i = 0;
-
-			for(int j = 0; j < 10000; j++) {}
-    		}
-	} else {
-		Console::write("Unknown Command. Use 'help' to get a list of commands.\n");
-		Console::putChar('\n');
-	}
-}
-
-static char linebuf[256];
-
 void enable_cursor_blink() {
     outb(0x3D4, 0x0A);
     uint8_t val = inb(0x3D5);
@@ -337,36 +209,14 @@ void enable_cursor_blink() {
 
 extern "C" void kmain() {
 	Console::clearScreen();
-	Console::write("RanaOS beta 2", 0, 2);
-
-	Console::putChar('\n');
-
-	Console::write("Starting PIT (1 tick = 1 millisecond)... ");
-
 	pit_init(1000);	
-
-	Console::println("PIT Started successfully!");
-
-	Console::write("Reading CPU frequency... ");
-
 	g_cycles_per_ms = measure_cpu_frequency();
-
-	Console::println((int)measure_cpu_frequency(), " GHz");
-
-	Console::println("Enabling cursor...");
 	enable_cursor_blink();
 	Console::enable_cursor(0, 15);
 	Console::set_cursor(0);
 
-	Console::println(getHour(), ":", getMinute(), "  ", get_weekday_name(), ", ", getDay(), "/", getMonth(), "/", getYear(), "\n");
+	Console::println("Kernel debloated!");
 
-	Console::println("Use 'help' for getting a list of commands.\n");
-
-	while (1) {
-		Console::write("$- ");
-		char* s = Console::readLine(linebuf, sizeof(linebuf));
-		
-		runcommand(s);		
-	}
+	while(1){}
 }
 
