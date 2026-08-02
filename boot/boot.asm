@@ -11,7 +11,10 @@ global _start
 extern kmain
 
 _start:
+    push ebx        ; arg2: mbi
+    push eax        ; arg1: magic
     call kmain
+    add esp, 8
+
 .halt:
     jmp .halt
-
