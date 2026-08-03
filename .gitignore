@@ -3,5 +3,6 @@
 *.img
 *.iso
 *.elf
+*.d
 isodir/
 

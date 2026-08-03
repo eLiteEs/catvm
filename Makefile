@@ -58,7 +58,7 @@ iso: $(KERNEL_ELF)
 	@mkdir -p $(GRUB_DIR)
 	@cp $(KERNEL_ELF) $(BOOT_DIR)/kernel.elf
 	@cp grub/grub.cfg $(GRUB_DIR)/grub.cfg
-	@cp program.cat $(BOOT_DIR)/program.cat
+	@cp program.meow $(BOOT_DIR)/program.meow
 	@$(GRUB) -o $(ISO_IMG) $(ISO_DIR) --modules="multiboot part_msdos"
 	@echo ">>> ISO built: $(ISO_IMG)"
 

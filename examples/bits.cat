@@ -1,0 +1,17 @@
+# Example: bitwise
+
+push 0b1100   # 12
+push 0b1010   # 10
+and
+print         # 8
+
+push 0b1100
+push 0b1010
+or
+print         # 14
+
+push 5
+shl           # 5 << 2 = 20
+print
+
+halt

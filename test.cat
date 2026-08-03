@@ -1,0 +1,16 @@
+; hello.cat
+syscall 8       ; Clear screen
+push 72
+syscall 2       ; print_char 'H'
+push 101
+syscall 2       ; print_char 'e'
+push 108
+syscall 2       ; print_char 'l'
+push 108
+syscall 2       ; print_char 'l'
+push 111
+syscall 2       ; print_char 'o'
+push 10
+syscall 2       ; newline
+syscall 0       ; exit
+

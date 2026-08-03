@@ -1,0 +1,28 @@
+# Example: string in memory + print_str
+
+# Write "HOLA" in memory addr 0
+push 0
+push 72
+storeb
+push 1
+push 79
+storeb
+push 2
+push 76
+storeb
+push 3
+push 65
+storeb
+push 4
+push 0
+storeb
+
+# Print string from addr 0
+push 0
+print_str
+
+# Print newline
+push 10
+print_char
+
+halt

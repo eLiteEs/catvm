@@ -1,0 +1,31 @@
+# Example: factorial of 5 using CALL/RET and locals
+
+# factorial(n):
+#   if n <= 1: return 1
+#   return n * factorial(n-1)
+
+# main:
+push 5
+call factorial
+print
+halt
+
+factorial:
+    # arg0 = n (en stack)
+    dup
+    push 1
+    le
+    jz recurse
+    # base case: return 1
+    drop
+    push 1
+    ret
+
+recurse:
+    # n * factorial(n-1)
+    dup
+    push 1
+    sub
+    call factorial
+    mul
+    ret

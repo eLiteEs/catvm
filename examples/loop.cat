@@ -1,0 +1,16 @@
+# Example: counter 1..5 with JNZ
+
+push 1
+
+loop:
+    dup
+    print
+    push 1
+    add
+    dup
+    push 6
+    lt
+    jnz loop
+
+drop
+halt
