@@ -84,6 +84,12 @@ void Console::write(int value) {
     write(buffer);
 }
 
+void Console::writeInt(int value) {
+	char buffer[12];
+	itoa(value, buffer, 10);
+	write(buffer);
+}
+
 void Console::write(uint8_t value) {
     write((int)value);
 }
