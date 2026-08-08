@@ -1,7 +1,42 @@
-#ifndef CONSOLE_H
-#define CONSOLE_H
+/*
+ * CatVM - Kernel-level Virtual Machine for programming languages.
+ * Copyright (C) 2026 Blas Fernández
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
+#pragma once
 
 #include <stdint.h>
+
+#define VGA_COLOR_BLACK		 0
+#define VGA_COLOR_BLUE		  1
+#define VGA_COLOR_GREEN		 2
+#define VGA_COLOR_CYAN		  3
+#define VGA_COLOR_RED		   4
+#define VGA_COLOR_MAGENTA	   5
+#define VGA_COLOR_BROWN		 6
+#define VGA_COLOR_LIGHT_GREY	7
+#define VGA_COLOR_DARK_GREY	 8
+#define VGA_COLOR_LIGHT_BLUE	9
+#define VGA_COLOR_LIGHT_GREEN   10
+#define VGA_COLOR_LIGHT_CYAN	11
+#define VGA_COLOR_LIGHT_RED	 12
+#define VGA_COLOR_LIGHT_MAGENTA 13
+#define VGA_COLOR_YELLOW		14
+#define VGA_COLOR_WHITE		 15
 
 class Console {
 public:
@@ -27,6 +62,8 @@ public:
     static void write(const char* str, uint8_t fg, uint8_t bg);
     static void enable_cursor(uint8_t start, uint8_t end);
     static void set_cursor(uint16_t pos);
+    static void set_cursor(uint8_t row, uint8_t col);
+    static void enable_cursor_blink();
 
 private:
     static const uint16_t VGA_WIDTH  = 80;
@@ -50,6 +87,3 @@ void Console::println(T first, Args... rest) {
     write(first);
     println(rest...);
 }
-
-#endif // CONSOLE_H
-

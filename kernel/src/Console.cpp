@@ -1,5 +1,25 @@
-#include "Console.h"
-#include "io.h"
+/*
+ * CatVM - Kernel-level Virtual Machine for programming languages.
+ * Copyright (C) 2026 Blas Fernández
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
+#include "Console.hpp"
+#include "io.hpp"
+
 #define VGA_ADDRESS 0xB8000
 
 uint16_t  Console::cursorPos    = 0;
@@ -263,3 +283,18 @@ void Console::itoa(int value, char* str, int base) {
     }
 }
 
+void Console::set_cursor(uint8_t row, uint8_t col) {
+	uint16_t pos = row * 80 + col;
+
+	outb(0x3D4, 0x0F);
+	outb(0x3D5, (uint8_t)(pos & 0xFF));
+	outb(0x3D4, 0x0E);
+	outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
+}
+
+void Console::enable_cursor_blink() {
+	outb(0x3D4, 0x0A);
+	uint8_t val = inb(0x3D5);
+	val &= ~(1 << 5); // clear bit 5 = blinking on
+	outb(0x3D5, val);
+}
