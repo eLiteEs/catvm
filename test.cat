@@ -1,16 +1,46 @@
-; hello.cat
-syscall 8       ; Clear screen
-push 72
-syscall 2       ; print_char 'H'
-push 101
-syscall 2       ; print_char 'e'
-push 108
-syscall 2       ; print_char 'l'
-push 108
-syscall 2       ; print_char 'l'
-push 111
-syscall 2       ; print_char 'o'
-push 10
-syscall 2       ; newline
-syscall 0       ; exit
+; Test reading from VGA status port (0x3DA = 1578 decimal)
+main:
+    syscall 8
 
+    push 1578      ; VGA status port (0x3DA)
+    inb
+    dup
+    
+    ; Convert to decimal...
+    push 100
+    div
+    dup
+    push 48
+    add
+    push 1000
+    swap
+    storeb
+    
+    push 10
+    div
+    dup
+    push 48
+    add
+    push 1001
+    swap
+    storeb
+    
+    push 48
+    add
+    push 1002
+    swap
+    storeb
+    
+    push 1003
+    push 0
+    storeb
+    
+    push 1000
+    syscall 3
+    
+    push 10
+    syscall 2
+    
+    push 0
+    syscall 0
+    halt

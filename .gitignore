@@ -4,5 +4,6 @@
 *.iso
 *.elf
 *.d
+*.meow
 isodir/
-
+build/

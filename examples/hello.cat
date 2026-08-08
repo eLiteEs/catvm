@@ -1,0 +1,71 @@
+; Hello World para catvm
+; Escribe "Hello, world!\n" byte a byte en memoria (a partir de la direccion 1000)
+; y luego llama a SYS_PRINT_STR (3) para imprimirlo.
+
+main:
+    ; H
+    push 1000
+    push 72
+    storeb
+    ; e
+    push 1001
+    push 101
+    storeb
+    ; l
+    push 1002
+    push 108
+    storeb
+    ; l
+    push 1003
+    push 108
+    storeb
+    ; o
+    push 1004
+    push 111
+    storeb
+    ; ,
+    push 1005
+    push 44
+    storeb
+    ; (espacio)
+    push 1006
+    push 32
+    storeb
+    ; w
+    push 1007
+    push 119
+    storeb
+    ; o
+    push 1008
+    push 111
+    storeb
+    ; r
+    push 1009
+    push 114
+    storeb
+    ; l
+    push 1010
+    push 108
+    storeb
+    ; d
+    push 1011
+    push 100
+    storeb
+    ; !
+    push 1012
+    push 33
+    storeb
+    ; terminador nulo
+    push 1013
+    push 0
+    storeb
+
+    ; llamar SYS_PRINT_STR con la direccion del string en la pila
+    push 1000
+    syscall 3
+
+    ; salir con codigo 0
+    push 0
+    syscall 0
+
+    halt

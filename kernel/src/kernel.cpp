@@ -191,7 +191,7 @@ extern "C" void kmain(uint32_t magic, multiboot_info* mbi) {
 	Console::enable_cursor(0, 15);
 	Console::set_cursor(0);
 
-	Console::println("CatVM v0.0.1");
+	Console::println("CatVM v0.0.2");
 
 	// Check for multiboot magic number
 	if (magic != 0x2BADB002) {

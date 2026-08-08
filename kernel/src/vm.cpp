@@ -132,6 +132,19 @@ void vm_run(struct VM* vm, const uint8_t* code, uint32_t code_size) {
 			case OP_NOP:
 				break;
 
+			case OP_INB: {
+				uint32_t port = (uint32_t)vm_pop(vm);
+				vm_push(vm, inb(port));
+				break;
+			}
+
+			case OP_OUTB: {
+				uint32_t value = (uint32_t)vm_pop(vm);
+				uint32_t port = (uint32_t)vm_pop(vm);
+				outb(port, (uint8_t)value);
+				break;
+			}
+
 			default:
 				vm->running = 0;
 				vm->exit_code = -1;

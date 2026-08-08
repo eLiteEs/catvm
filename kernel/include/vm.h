@@ -2,6 +2,7 @@
 #define VM_H
 
 #include <stdint.h>
+#include "io.h"
 
 // Opcodes
 #define OP_HALT	 0x00
@@ -44,7 +45,8 @@
 #define OP_RET	  0x25
 #define OP_SYSCALL  0x26
 #define OP_NOP	  0x27
-
+#define OP_INB 0x28
+#define OP_OUTB 0x29
 // Syscalls
 #define SYS_EXIT	    0
 #define SYS_PRINT_INT   1

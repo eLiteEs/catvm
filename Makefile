@@ -32,7 +32,7 @@ DEPS     := $(CPP_OBJS:.o=.d)
 # Outputs
 LDSCRIPT   := kernel/linker.ld
 KERNEL_ELF := kernel.elf
-ISO_IMG    := RanaOS.iso
+ISO_IMG    := os.iso
 
 # -----------------------------------------------------------------------------
 .PHONY: all iso run clean
