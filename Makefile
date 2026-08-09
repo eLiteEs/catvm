@@ -64,7 +64,7 @@ iso: $(KERNEL_ELF)
 
 # Run in QEMU
 run: iso
-	$(QEMU) -cdrom $(ISO_IMG) -m 512M -curses
+	$(QEMU) -cdrom $(ISO_IMG) -m 32M -curses
 
 # Clean
 clean:
