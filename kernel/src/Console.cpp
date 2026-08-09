@@ -298,3 +298,70 @@ void Console::enable_cursor_blink() {
 	val &= ~(1 << 5); // clear bit 5 = blinking on
 	outb(0x3D5, val);
 }
+
+int Console::readLineBuf(char* buffer, int maxLength) {
+    int length = 0;
+    int cursor = 0;
+    int startPos = cursorPos;
+    
+    if (buffer && maxLength > 0) {
+        buffer[0] = '\0';
+    } else {
+        return -1;
+    }
+    
+    while (true) {
+        int sc = getKey();
+        
+        if (sc == KEY_ENTER) {
+            putChar('\n');
+            buffer[length] = '\0';
+            return length;
+        }
+        else if (sc == KEY_BACKSPACE) {
+            if (cursor > 0) {
+                for (int i = cursor - 1; i < length - 1; ++i)
+                    buffer[i] = buffer[i + 1];
+                length--;
+                cursor--;
+                
+                for (int i = cursor; i < length; ++i)
+                    vgaBuffer[startPos + i] = (color << 8) | buffer[i];
+                vgaBuffer[startPos + length] = (color << 8) | ' ';
+                
+                cursorPos = startPos + cursor;
+                updateCursor();
+            }
+        }
+        else if (sc == KEY_LEFT) {
+            if (cursor > 0) {
+                cursor--;
+                cursorPos--;
+                updateCursor();
+            }
+        }
+        else if (sc == KEY_RIGHT) {
+            if (cursor < length) {
+                cursor++;
+                cursorPos++;
+                updateCursor();
+            }
+        }
+        else {
+            char c = scancodeToAscii(sc);
+            if (c && length < maxLength - 1) {
+                for (int i = length; i > cursor; --i)
+                    buffer[i] = buffer[i - 1];
+                buffer[cursor] = c;
+                length++;
+                cursor++;
+                
+                for (int i = cursor - 1; i < length; ++i)
+                    vgaBuffer[startPos + i] = (color << 8) | buffer[i];
+                
+                cursorPos = startPos + cursor;
+                updateCursor();
+            }
+        }
+    }
+}

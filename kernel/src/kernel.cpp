@@ -27,10 +27,10 @@
 #include "osdev.hpp"
 
 extern "C" void kmain(uint32_t magic, multiboot_info* mbi) {
+	Console::clearScreen();
 	Console::println("CatVM v0.0.2");
 
 	// Prepare things for the kernel
-	Console::clearScreen();
 	pit_init(1000);
 	Console::enable_cursor_blink();
 	Console::enable_cursor(0, 15);

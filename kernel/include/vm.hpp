@@ -73,10 +73,9 @@
 #define SYS_PRINT_STR   3
 #define SYS_READ_CHAR   4
 #define SYS_READ_LINE   5
-#define SYS_GET_TICKS   6
-#define SYS_SLEEP_MS	7
-#define SYS_CLEAR	   	8
-#define SYS_SET_COLOR   9
+#define SYS_SLEEP_MS	6
+#define SYS_CLEAR	   	7
+#define SYS_SET_COLOR   8
 
 struct VM {
 	uint8_t* memory;
